@@ -47,19 +47,19 @@ One-time setup for live deploys:
 The hosting is HostAfrica **DirectAdmin** (panel at `https://prolecconstruction.co.za:2222`).
 
 1. **SSL first.** In DirectAdmin: Account Manager > SSL Certificates > free Let's Encrypt for `prolecconstruction.co.za` and `www` (or ask HostAfrica support). `.htaccess` forces HTTPS, so without SSL the site is unreachable.
-2. **Sending mailbox.** E-mail Manager > E-mail Accounts > create `website@prolecconstruction.co.za`. The form logs in to it over SMTP to send.
+2. **Sending mailbox.** `info@prolecconstruction.co.za` (exists). The form logs in to it over SMTP to send. SPF (`include:relay.mailchannels.net`) is set; Gmail rejects mail without it.
 3. **FTP account.** FTP Management > create one (or use the main DirectAdmin login). With the main login the folder is `domains/prolecconstruction.co.za/public_html/`; with an FTP account created for that folder use `./`.
 4. **GitHub secrets** (Settings > Secrets and variables > Actions):
 
 | Secret | Value |
 |---|---|
-| `FTP_SERVER` | `ftp.prolecconstruction.co.za` (or the server name from the HostAfrica welcome email) |
+| `FTP_SERVER` | `da45.host-ww.net` (HostAfrica server; its certificate matches this name) |
 | `FTP_USERNAME`, `FTP_PASSWORD` | the FTP login |
 | `FTP_DIR` | folder from step 3, ending in `/` |
-| `SMTP_HOST` | `mail.prolecconstruction.co.za` |
+| `SMTP_HOST` | `da45.host-ww.net` |
 | `SMTP_USER`, `SMTP_PASS` | the mailbox from step 2 |
 | `ENQUIRY_TO` | where enquiries go (comma-separate several) |
-| `SMTP_PORT` | optional, default `465` (SSL); `587` uses STARTTLS |
+| `SMTP_PORT` | `587` (STARTTLS, as HostAfrica lists); default `465` (SSL) also works |
 
 The live deploy writes `enquiry-config.php` from these secrets (blocked from web access by `.htaccess`, never committed).
 
