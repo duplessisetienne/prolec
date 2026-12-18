@@ -32,7 +32,7 @@ Then open http://localhost:8080.
 | Project titles, locations, descriptions | `projects.html` (see the comment above the grid) and the 4 recent projects on `index.html` |
 | Messenger link check | Facebook page has no username, so Messenger links use the page ID (`m.me/61589092294598`). Test that it opens a chat with Pro-Lec; if not, set a page username and update the 2 `m.me` links. |
 | Enquiry recipient email | Create a free Formspree form sent to that address; replace `YOUR_FORM_ID` in `contact.html` |
-| Domain transfer | `prolec.co.za` is set throughout (canonical links, `og:` tags, `robots.txt`, `sitemap.xml`). Pro-Lec is transferring it; point it at HostAfrica when done. `.htaccess` redirects `www` and `http` to `https://prolec.co.za`, so SSL must be active first. |
+| Domain transfer | `prolecconstruction.co.za` is set throughout (canonical links, `og:` tags, `robots.txt`, `sitemap.xml`). Registered by Pro-Lec (changed from `prolec.co.za` on 2026-12-10); point it at HostAfrica when done. `.htaccess` redirects `www` and `http` to `https://prolecconstruction.co.za`, so SSL must be active first. |
 | Privacy notice approval | `privacy.html`: standard POPIA wording, Pro-Lec to confirm |
 
 ## Deployment
@@ -46,7 +46,7 @@ One-time setup for live deploys:
 
 1. Pro-Lec opens the HostAfrica hosting account and domain in their name.
 2. In cPanel, create an FTP account limited to `public_html` (or use the main one).
-3. In GitHub: Settings > Secrets and variables > Actions > New repository secret. Add `FTP_SERVER` (e.g. `ftp.prolec.co.za`), `FTP_USERNAME`, `FTP_PASSWORD`, and optionally `FTP_DIR` (default `public_html/`; with a limited FTP account use `./`).
+3. In GitHub: Settings > Secrets and variables > Actions > New repository secret. Add `FTP_SERVER` (e.g. `ftp.prolecconstruction.co.za`), `FTP_USERNAME`, `FTP_PASSWORD`, and optionally `FTP_DIR` (default `public_html/`; with a limited FTP account use `./`).
 4. Enable SSL in cPanel (AutoSSL / Let's Encrypt).
 
 ## Launch checklist
