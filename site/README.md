@@ -1,14 +1,19 @@
-# Pro-Lec website (Phase 1)
+# Pro-Lec website
 
-Static site: plain HTML, Bootstrap 5.3 (CDN), Bootstrap Icons, one CSS file and one JS file. No build step. Upload the contents of this folder to the web root of any host.
+**Live:** https://prolecconstruction.co.za (since 2026-12-18)
+**Preview:** https://duplessisetienne.github.io/prolec/ (noindex; the contact form does not work there)
+
+Static site: plain HTML, Bootstrap 5.3 (CDN), Bootstrap Icons, one CSS file, one JS file and one PHP file for the contact form. No build step.
 
 ```
 site/
   index.html  about.html  services.html  projects.html  contact.html  privacy.html
+  send-enquiry.php       contact form handler (SMTP); settings come from GitHub secrets
+  .htaccess              HTTPS + non-www redirects, caching, blocks enquiry-config.php
+  favicon.ico  robots.txt  sitemap.xml
   assets/css/style.css   brand colours are the tokens at the top of the file
   assets/js/main.js      footer year, project filters, enquiry form
-  assets/img/            logo, favicon, photos
-  robots.txt  sitemap.xml
+  assets/img/            logo, favicons, photos
 ```
 
 Header and footer are repeated in every page. Change them in all six files.
@@ -21,55 +26,65 @@ After changing `style.css` or `main.js`, bump the `?v=` number on their links in
 python -m http.server 8080 --directory site
 ```
 
-Then open http://localhost:8080.
+Then open http://localhost:8080. The contact form needs PHP and the SMTP settings, so it only works on the live site.
 
-## Before launch: still needed from Pro-Lec
+## Hosting
 
-| Item | Where it goes |
+| | |
 |---|---|
-| Transparent logo (optional) | The supplied logo has a black background (the "SVG" is a PNG inside an SVG wrapper). `assets/img/logo.png` is cropped from the desktop background and its black keyed out to transparency, so it only works on dark backgrounds (the silver parts vanish on white). A transparent PNG or true vector SVG from the designer would be cleaner. |
-| Service, project, about photos | Currently CC0 stock placeholders in `assets/img/stock/` (credits in `CREDITS.md` there). Swap the `src` of each `<img class="card-img">` for Pro-Lec's own photos. **Project photos must be Pro-Lec's real work before launch**; stock photos there would misrepresent the company. |
-| Project titles, locations, descriptions | `projects.html` (see the comment above the grid) and the 4 recent projects on `index.html` |
-| Messenger link check | Facebook page has no username, so Messenger links use the page ID (`m.me/61589092294598`). Test that it opens a chat with Pro-Lec; if not, set a page username and update the 2 `m.me` links. |
-| Enquiry recipient email | `send-enquiry.php` emails the form via SMTP. Recipient(s) and the sending mailbox come from GitHub secrets (see Deployment); currently a test address, switch `ENQUIRY_TO` to Pro-Lec's address before launch. |
-| Domain transfer | `prolecconstruction.co.za` is set throughout (canonical links, `og:` tags, `robots.txt`, `sitemap.xml`). Registered by Pro-Lec (changed from `prolec.co.za` on 2026-12-10); point it at HostAfrica when done. `.htaccess` redirects `www` and `http` to `https://prolecconstruction.co.za`, so SSL must be active first. |
-| Privacy notice approval | `privacy.html`: standard POPIA wording, Pro-Lec to confirm |
+| Host | HostAfrica shared hosting, **DirectAdmin** panel: `https://prolecconstruction.co.za:2222` |
+| Server | `da45.host-ww.net` (use this name for FTP and SMTP; its certificate matches it) |
+| Web root | `/home/prolecco/domains/prolecconstruction.co.za/public_html` |
+| Domain and DNS | `prolecconstruction.co.za`, HostAfrica nameservers (`dan1`–`dan4.host-ww.net`); records edited in DirectAdmin > DNS Management |
+| SSL | Let's Encrypt for `prolecconstruction.co.za` + `*.prolecconstruction.co.za`, auto-renewed by DirectAdmin |
+| Redirects | Done by `.htaccess` (`http` → `https`, `www` → bare domain, `/index.html` → `/`). Leave DirectAdmin's "Force SSL", "Force redirect" and HSTS **off** so the rules don't clash. |
+
+### Email
+
+| | |
+|---|---|
+| Mailbox | `info@prolecconstruction.co.za` (IMAP 993 SSL / SMTP 587 STARTTLS on `da45.host-ww.net`) |
+| MX | `10 da45.host-ww.net.` |
+| SPF | `v=spf1 +a +mx include:relay.mailchannels.net ~all` (outgoing mail relays via MailChannels; Gmail rejects it without SPF) |
+| DKIM | Not available in the DirectAdmin panel; ask HostAfrica support to enable it |
+
+**If the `info@` password changes, update the `SMTP_PASS` secret and redeploy**, or the contact form stops sending.
+
+### Google
+
+- Search Console: Domain property `prolecconstruction.co.za`, verified by a `google-site-verification` TXT record (don't delete it). Sitemap submitted.
+- Google Business Profile: owned and managed by Pro-Lec.
 
 ## Deployment
 
 Workflow: `.github/workflows/pages.yml`.
 
-- **Preview:** every push to `main` that changes `site/` publishes to https://duplessisetienne.github.io/prolec/ (marked noindex). Share this link with Pro-Lec for review.
-- **Live (HostAfrica):** only when run by hand, after Pro-Lec approves: Actions > Deploy site > Run workflow > tick "Also publish to the live site".
+- **Preview:** every push to `main` that changes `site/` publishes to GitHub Pages (noindex, robots disallow).
+- **Live:** run by hand: Actions > Deploy site > Run workflow > tick "Also publish to the live site". It writes `enquiry-config.php` from the secrets, then uploads `site/` over FTPS (`README.md` is not uploaded). Only changed files are sent.
 
-One-time setup for live deploys:
-
-The hosting is HostAfrica **DirectAdmin** (panel at `https://prolecconstruction.co.za:2222`).
-
-1. **SSL first.** In DirectAdmin: Account Manager > SSL Certificates > free Let's Encrypt for `prolecconstruction.co.za` and `www` (or ask HostAfrica support). `.htaccess` forces HTTPS, so without SSL the site is unreachable.
-2. **Sending mailbox.** `info@prolecconstruction.co.za` (exists). The form logs in to it over SMTP to send. SPF (`include:relay.mailchannels.net`) is set; Gmail rejects mail without it.
-3. **FTP account.** FTP Management > create one (or use the main DirectAdmin login). With the main login the folder is `domains/prolecconstruction.co.za/public_html/`; with an FTP account created for that folder use `./`.
-4. **GitHub secrets** (Settings > Secrets and variables > Actions):
+Repository secrets (Settings > Secrets and variables > Actions > **Repository secrets**):
 
 | Secret | Value |
 |---|---|
-| `FTP_SERVER` | `da45.host-ww.net` (HostAfrica server; its certificate matches this name) |
-| `FTP_USERNAME`, `FTP_PASSWORD` | the FTP login |
-| `FTP_DIR` | folder from step 3, ending in `/` |
+| `FTP_SERVER` | `da45.host-ww.net` |
+| `FTP_USERNAME`, `FTP_PASSWORD` | FTP account `deploy@prolecconstruction.co.za` (DirectAdmin > FTP Management; its home is the web root) |
+| `FTP_DIR` | `./` |
 | `SMTP_HOST` | `da45.host-ww.net` |
-| `SMTP_USER`, `SMTP_PASS` | the mailbox from step 2 |
-| `ENQUIRY_TO` | where enquiries go (comma-separate several) |
-| `SMTP_PORT` | `587` (STARTTLS, as HostAfrica lists); default `465` (SSL) also works |
+| `SMTP_PORT` | `587` |
+| `SMTP_USER`, `SMTP_PASS` | `info@prolecconstruction.co.za` and its password |
+| `ENQUIRY_TO` | where enquiries go (currently `info@prolecconstruction.co.za`; comma-separate several) |
 
-The live deploy writes `enquiry-config.php` from these secrets (blocked from web access by `.htaccess`, never committed).
+To change where enquiries go: edit `ENQUIRY_TO`, then run the live deploy. No code change needed.
 
-## Launch checklist
+## Still to do
 
-- [ ] All placeholders above replaced (`grep -rn "class=\"ph\|img/stock/" site`)
-- [ ] Photos compressed (under ~300 KB each)
-- [ ] Enquiry form test message received
-- [ ] HTTPS active on hosting
-- [ ] Checked on phone, tablet and desktop
-- [ ] Sitemap submitted in Google Search Console
-- [ ] Google Business Profile set up for Pro-Lec (same name, address and phone as the site)
-- [ ] Update `<lastmod>` dates in `sitemap.xml` when pages change
+| Item | Where it goes |
+|---|---|
+| Real project photos | Service, project and about photos are CC0 stock placeholders in `assets/img/stock/` (credits in `CREDITS.md`). Swap the `src` of each `<img class="card-img">`. **Project photos should be Pro-Lec's real work**; stock photos there misrepresent the company. Compress to under ~300 KB. |
+| Project titles, locations, descriptions | `projects.html` (see the comment above the grid) and the 4 recent projects on `index.html` |
+| DKIM | HostAfrica support (see Email) |
+| Transparent logo (optional) | `assets/img/logo.png` is keyed out of a black background and only works on dark backgrounds. A transparent PNG or true SVG from the designer would be cleaner. |
+| Messenger link check | Messenger links use the page ID (`m.me/61589092294598`). If it doesn't open a chat with Pro-Lec, set a page username and update the 2 `m.me` links. |
+| Privacy notice approval | `privacy.html`: standard POPIA wording, Pro-Lec to confirm |
+
+When pages change, update their `<lastmod>` in `sitemap.xml`.
