@@ -7,3 +7,6 @@ screenshots/
 Pro-Lec Red Glow Background*.png
 Pro-Lec Glow Background*.png
 Pro-Lec_Enhanced_Logo.*
+
+# Enquiry form settings, written by the deploy workflow from secrets
+site/enquiry-config.php
