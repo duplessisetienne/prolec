@@ -31,7 +31,7 @@ Then open http://localhost:8080.
 | Service, project, about photos | Currently CC0 stock placeholders in `assets/img/stock/` (credits in `CREDITS.md` there). Swap the `src` of each `<img class="card-img">` for Pro-Lec's own photos. **Project photos must be Pro-Lec's real work before launch**; stock photos there would misrepresent the company. |
 | Project titles, locations, descriptions | `projects.html` (see the comment above the grid) and the 4 recent projects on `index.html` |
 | Messenger link check | Facebook page has no username, so Messenger links use the page ID (`m.me/61589092294598`). Test that it opens a chat with Pro-Lec; if not, set a page username and update the 2 `m.me` links. |
-| Enquiry recipient email | Create a free Formspree form sent to that address; replace `YOUR_FORM_ID` in `contact.html` |
+| Enquiry recipient email | `send-enquiry.php` emails the form via SMTP. Recipient(s) and the sending mailbox come from GitHub secrets (see Deployment); currently a test address, switch `ENQUIRY_TO` to Pro-Lec's address before launch. |
 | Domain transfer | `prolecconstruction.co.za` is set throughout (canonical links, `og:` tags, `robots.txt`, `sitemap.xml`). Registered by Pro-Lec (changed from `prolec.co.za` on 2026-12-10); point it at HostAfrica when done. `.htaccess` redirects `www` and `http` to `https://prolecconstruction.co.za`, so SSL must be active first. |
 | Privacy notice approval | `privacy.html`: standard POPIA wording, Pro-Lec to confirm |
 
@@ -44,14 +44,28 @@ Workflow: `.github/workflows/pages.yml`.
 
 One-time setup for live deploys:
 
-1. Pro-Lec opens the HostAfrica hosting account and domain in their name.
-2. In cPanel, create an FTP account limited to `public_html` (or use the main one).
-3. In GitHub: Settings > Secrets and variables > Actions > New repository secret. Add `FTP_SERVER` (e.g. `ftp.prolecconstruction.co.za`), `FTP_USERNAME`, `FTP_PASSWORD`, and optionally `FTP_DIR` (default `public_html/`; with a limited FTP account use `./`).
-4. Enable SSL in cPanel (AutoSSL / Let's Encrypt).
+The hosting is HostAfrica **DirectAdmin** (panel at `https://prolecconstruction.co.za:2222`).
+
+1. **SSL first.** In DirectAdmin: Account Manager > SSL Certificates > free Let's Encrypt for `prolecconstruction.co.za` and `www` (or ask HostAfrica support). `.htaccess` forces HTTPS, so without SSL the site is unreachable.
+2. **Sending mailbox.** E-mail Manager > E-mail Accounts > create `website@prolecconstruction.co.za`. The form logs in to it over SMTP to send.
+3. **FTP account.** FTP Management > create one (or use the main DirectAdmin login). With the main login the folder is `domains/prolecconstruction.co.za/public_html/`; with an FTP account created for that folder use `./`.
+4. **GitHub secrets** (Settings > Secrets and variables > Actions):
+
+| Secret | Value |
+|---|---|
+| `FTP_SERVER` | `ftp.prolecconstruction.co.za` (or the server name from the HostAfrica welcome email) |
+| `FTP_USERNAME`, `FTP_PASSWORD` | the FTP login |
+| `FTP_DIR` | folder from step 3, ending in `/` |
+| `SMTP_HOST` | `mail.prolecconstruction.co.za` |
+| `SMTP_USER`, `SMTP_PASS` | the mailbox from step 2 |
+| `ENQUIRY_TO` | where enquiries go (comma-separate several) |
+| `SMTP_PORT` | optional, default `465` (SSL); `587` uses STARTTLS |
+
+The live deploy writes `enquiry-config.php` from these secrets (blocked from web access by `.htaccess`, never committed).
 
 ## Launch checklist
 
-- [ ] All placeholders above replaced (`grep -rn "YOUR_FORM_ID\|class=\"ph\|img/stock/" site`)
+- [ ] All placeholders above replaced (`grep -rn "class=\"ph\|img/stock/" site`)
 - [ ] Photos compressed (under ~300 KB each)
 - [ ] Enquiry form test message received
 - [ ] HTTPS active on hosting

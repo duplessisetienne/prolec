@@ -1,8 +1,13 @@
 # HostAfrica (Apache) settings for prolecconstruction.co.za. Ignored by GitHub Pages.
-# Needs SSL active in cPanel (AutoSSL / Let's Encrypt) before go-live,
+# Needs SSL active in DirectAdmin (Let's Encrypt) before go-live,
 # otherwise the HTTPS redirect below will make the site unreachable.
 
 RewriteEngine On
+
+# Form settings (written at deploy time) must never be served
+<Files "enquiry-config.php">
+  Require all denied
+</Files>
 
 # One address for search engines: https://prolecconstruction.co.za (no www, always HTTPS)
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]

@@ -4,6 +4,7 @@
 # Requires Settings > Pages > Source = "GitHub Actions".
 # Live deploy secrets (Settings > Secrets and variables > Actions):
 #   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, and optionally FTP_DIR (default public_html/)
+#   SMTP_HOST, SMTP_USER, SMTP_PASS, ENQUIRY_TO, optionally SMTP_PORT (default 465) for the enquiry form
 name: Deploy site
 
 on:
@@ -62,6 +63,25 @@ jobs:
           exit 1
       - uses: actions/checkout@v6
         if: env.FTP_SERVER != ''
+      - name: Write enquiry form settings
+        if: env.FTP_SERVER != ''
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ENQUIRY_TO: ${{ secrets.ENQUIRY_TO }}
+        run: |
+          for v in SMTP_HOST SMTP_USER SMTP_PASS ENQUIRY_TO; do
+            [ -n "${!v}" ] || { echo "::error::$v secret not set"; exit 1; }
+          done
+          php -r '
+            $c = ["smtp_host" => getenv("SMTP_HOST"), "smtp_port" => (int)getenv("SMTP_PORT"),
+                  "smtp_user" => getenv("SMTP_USER"), "smtp_pass" => getenv("SMTP_PASS"),
+                  "to" => getenv("ENQUIRY_TO")];
+            file_put_contents("site/enquiry-config.php", "<?php\nreturn " . var_export($c, true) . ";\n");'
+          php -l site/send-enquiry.php
+          php -l site/enquiry-config.php
       - name: Upload site to HostAfrica
         if: env.FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0

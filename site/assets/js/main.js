@@ -52,8 +52,9 @@
     // Honeypot: bots fill hidden fields, people don't.
     if (form.querySelector("[name=_gotcha]").value) return;
 
-    if (form.action.indexOf("YOUR_FORM_ID") !== -1) {
-      showStatus("warning", "The enquiry form is not connected yet. Please call or WhatsApp us in the meantime.");
+    // The GitHub Pages preview cannot run PHP, so the form only works on the live site.
+    if (/github\.io$/.test(window.location.hostname)) {
+      showStatus("warning", "The enquiry form only works on the live site. Please call or WhatsApp us in the meantime.");
       return;
     }
 
