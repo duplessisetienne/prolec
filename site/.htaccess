@@ -4,8 +4,11 @@
 
 RewriteEngine On
 
-# Form settings (written at deploy time) must never be served
-<Files "enquiry-config.php">
+# Form settings (written at deploy time) and the shared mail code must never be served directly
+<FilesMatch "^(enquiry-config|mail-lib)\.php$">
+  Require all denied
+</FilesMatch>
+<Files ".user.ini">
   Require all denied
 </Files>
 

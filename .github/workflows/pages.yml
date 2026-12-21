@@ -80,8 +80,7 @@ jobs:
                   "smtp_user" => getenv("SMTP_USER"), "smtp_pass" => getenv("SMTP_PASS"),
                   "to" => getenv("ENQUIRY_TO")];
             file_put_contents("site/enquiry-config.php", "<?php\nreturn " . var_export($c, true) . ";\n");'
-          php -l site/send-enquiry.php
-          php -l site/enquiry-config.php
+          for f in site/*.php; do php -l "$f"; done
       - name: Upload site to HostAfrica
         if: env.FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0

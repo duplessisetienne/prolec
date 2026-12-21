@@ -3,22 +3,25 @@
 **Live:** https://prolecconstruction.co.za (since 2026-12-18)
 **Preview:** https://duplessisetienne.github.io/prolec/ (noindex; the contact form does not work there)
 
-Static site: plain HTML, Bootstrap 5.3 (CDN), Bootstrap Icons, one CSS file, one JS file and one PHP file for the contact form. No build step.
+Static site: plain HTML, Bootstrap 5.3 (CDN), Bootstrap Icons, one CSS file, one JS file and a few PHP files for the contact and quote forms. No build step.
 
 ```
 site/
-  index.html  about.html  services.html  projects.html  contact.html  privacy.html
+  index.html  about.html  services.html  projects.html  contact.html  quote.html  privacy.html
   send-enquiry.php       contact form handler (SMTP); settings come from GitHub secrets
-  .htaccess              HTTPS + non-www redirects, caching, blocks enquiry-config.php
+  send-quote.php         quote request handler: validates uploads, emails them with a calendar file
+  mail-lib.php           shared SMTP/attachment code (blocked from direct web access)
+  .user.ini              PHP upload limits for the quote form
+  .htaccess              HTTPS + non-www redirects, caching, blocks enquiry-config.php / mail-lib.php
   favicon.ico  robots.txt  sitemap.xml
   assets/css/style.css   brand colours are the tokens at the top of the file
-  assets/js/main.js      footer year, project filters, enquiry form
+  assets/js/main.js      footer year, project filters, enquiry form, quote form (photo resizing, uploads)
   assets/img/            logo, favicons, photos
 ```
 
-Header and footer are repeated in every page. Change them in all six files.
+Header and footer are repeated in every page. Change them in all seven files.
 
-After changing `style.css` or `main.js`, bump the `?v=` number on their links in all six pages so browsers fetch the new file instead of a cached copy.
+After changing `style.css` or `main.js`, bump the `?v=` number on their links in all seven pages so browsers fetch the new file instead of a cached copy.
 
 ## Preview locally
 
@@ -50,6 +53,15 @@ Then open http://localhost:8080. The contact form needs PHP and the SMTP setting
 
 **If the `info@` password changes, update the `SMTP_PASS` secret and redeploy**, or the contact form stops sending.
 
+### Quote request form (`quote.html`)
+
+- Required: name, phone, email, project suburb, description (no word limit). Optional: type of work, start, rooms/areas, dimensions, finishes, a link to files, and a preferred site visit (date + slot: weekday morning/afternoon or Saturday morning; tomorrow to 6 months ahead, no Sundays) with an optional second choice.
+- Uploads: up to **10 files, 15 MB each, 40 MB in total**, PDF/JPG/PNG. The browser shrinks photos over 1.5 MB to 2000 px JPEG first. The server checks extension, detected type and real content (`%PDF-` header / readable image) and rejects anything else.
+- **Files are never saved on the website**: they are read from PHP's temporary upload area straight into the email (POPIA). Larger files: customers paste a Google Drive/Dropbox/OneDrive/WeTransfer link.
+- Each request gets a reference (`PL-YYMMDD-XXXX`). Pro-Lec gets one email with a fixed layout, the files and a tentative `.ics` calendar entry for the requested visit; the customer gets a receipt with the reference and requested slot (never a quote).
+- Limits are set in three places that must agree: `send-quote.php` constants, `assets/js/main.js` constants, `.user.ini` (PHP: `upload_max_filesize` 16M, `post_max_size` 48M). After the first deploy, confirm HostAfrica applied `.user.ini` by sending a ~20 MB test; if it fails with "too large", set the same values in DirectAdmin > PHP settings.
+- Spam: honeypot field, 1 request per minute and 5 per hour per connection.
+
 ### Google
 
 - Search Console: Domain property `prolecconstruction.co.za`, verified by a `google-site-verification` TXT record (don't delete it). Sitemap submitted.
@@ -80,6 +92,7 @@ To change where enquiries go: edit `ENQUIRY_TO`, then run the live deploy. No co
 
 | Item | Where it goes |
 |---|---|
+| Quote form go-live | Built and tested locally on branch `feature/quote-form` (Q-002). After merge + live deploy: phone test with a detailed description, one PDF and two photos, then one without files; check `info@` has enough mailbox space. |
 | Real project photos | Service, project and about photos are CC0 stock placeholders in `assets/img/stock/` (credits in `CREDITS.md`). Swap the `src` of each `<img class="card-img">`. **Project photos should be Pro-Lec's real work**; stock photos there misrepresent the company. Compress to under ~300 KB. |
 | Project titles, locations, descriptions | `projects.html` (see the comment above the grid) and the 4 recent projects on `index.html` |
 | DKIM | HostAfrica support (see Email) |

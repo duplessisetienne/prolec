@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request a Quote | Pro-Lec Electrical &amp; Construction</title>
+  <meta name="description" content="Request a quote from Pro-Lec Electrical &amp; Construction. Describe your project, attach plans or photos, and choose a preferred site visit time.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Request a Quote | Pro-Lec">
+  <meta property="og:description" content="Request a quote from Pro-Lec Electrical &amp; Construction. Describe your project, attach plans or photos, and choose a preferred site visit time.">
+  <meta property="og:image" content="https://prolecconstruction.co.za/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://prolecconstruction.co.za/quote.html">
+  <meta property="og:site_name" content="Pro-Lec Electrical &amp; Construction">
+  <meta property="og:locale" content="en_ZA">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://prolecconstruction.co.za/quote.html">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/css/style.css?v=6" rel="stylesheet">
+</head>
+<body>
+
+<header class="site-header sticky-top">
+  <nav class="navbar navbar-expand-lg py-2" aria-label="Main">
+    <div class="container">
+      <a class="brand" href="index.html" aria-label="Pro-Lec home">
+        <img src="assets/img/logo.png" alt="Pro-Lec Electrical &amp; Construction" width="205" height="46">
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About Us</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="services.html" role="button" data-bs-toggle="dropdown" aria-expanded="false">Services</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="services.html">All services</a></li>
+              <li><a class="dropdown-item" href="services.html#electrical">Electrical Services</a></li>
+              <li><a class="dropdown-item" href="services.html#construction">Construction &amp; Building</a></li>
+              <li><a class="dropdown-item" href="services.html#roofing">Roofing Solutions</a></li>
+              <li><a class="dropdown-item" href="services.html#waterproofing">Waterproofing Services</a></li>
+              <li><a class="dropdown-item" href="services.html#damp-proofing">Damp-Proofing Services</a></li>
+              <li><a class="dropdown-item" href="services.html#renovations">Renovations &amp; Alterations</a></li>
+              <li><a class="dropdown-item" href="services.html#maintenance">Property Maintenance</a></li>
+              <li><a class="dropdown-item" href="services.html#plumbing">Plumbing Services</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="projects.html">Projects</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Contact Us</a></li>
+          <li class="nav-item ms-lg-3 mt-2 mt-lg-0"><a class="btn btn-pl btn-sm" aria-current="page" href="quote.html"><i class="bi bi-file-earmark-text me-1"></i>Request for Quote</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="page-banner">
+    <div class="container">
+      <h1>Request a <span class="text-red">Quote</span></h1>
+      <p>Tell us about your project. We'll review it, get back to you during business hours and arrange a site visit where needed.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-panel" id="quote-panel">
+            <!-- Handled by send-quote.php on HostAfrica (see README); does not work on the GitHub Pages preview -->
+            <form id="quote-form" action="send-quote.php" method="POST" enctype="multipart/form-data" novalidate>
+
+              <fieldset class="quote-step">
+                <legend>Your details</legend>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label for="q-name">Full name <span class="req">*</span></label>
+                    <input class="form-control" id="q-name" name="name" autocomplete="name" maxlength="100" required>
+                    <div class="invalid-feedback">Please enter your full name.</div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-phone">Contact number <span class="req">*</span></label>
+                    <input class="form-control" id="q-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required pattern="[0-9 +\(\)\-]{9,}">
+                    <div class="invalid-feedback">Please enter a valid phone number.</div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-email">Email address <span class="req">*</span></label>
+                    <input class="form-control" id="q-email" name="email" type="email" autocomplete="email" maxlength="150" required>
+                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-suburb">Project suburb <span class="req">*</span></label>
+                    <input class="form-control" id="q-suburb" name="suburb" maxlength="100" required placeholder="e.g. Somerset West">
+                    <div class="invalid-feedback">Please enter the suburb where the work is.</div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="quote-step">
+                <legend>Your project</legend>
+                <label for="q-description">What do you need done? <span class="req">*</span></label>
+                <p class="form-hint" id="q-description-hint">Describe the work in as much detail as you like, and your preferred timing if you know it. There's no word limit.</p>
+                <textarea class="form-control" id="q-description" name="description" rows="8" required aria-describedby="q-description-hint"
+                  placeholder="e.g. Our flat roof leaks above the kitchen when it rains. About 40 m², last waterproofed 10 years ago. We'd like it done before winter."></textarea>
+                <div class="invalid-feedback">Please describe what you need done.</div>
+              </fieldset>
+
+              <fieldset class="quote-step">
+                <legend>More detail <span class="optional">(optional)</span></legend>
+                <p class="form-hint">Fill in what you know. Leave the rest blank.</p>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label for="q-type">Type of work</label>
+                    <select class="form-select" id="q-type" name="work_type">
+                      <option value="" selected>Choose&hellip;</option>
+                      <option>Electrical Services</option>
+                      <option>Construction &amp; Building</option>
+                      <option>Roofing Solutions</option>
+                      <option>Waterproofing Services</option>
+                      <option>Damp-Proofing Services</option>
+                      <option>Renovations &amp; Alterations</option>
+                      <option>Property Maintenance</option>
+                      <option>Plumbing Services</option>
+                      <option>Other / not sure</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-start">When do you want to start?</label>
+                    <select class="form-select" id="q-start" name="start">
+                      <option value="" selected>Choose&hellip;</option>
+                      <option>As soon as possible</option>
+                      <option>Within 1 month</option>
+                      <option>In 1&ndash;3 months</option>
+                      <option>In 3+ months</option>
+                      <option>Not sure yet</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label for="q-areas">Rooms or areas involved</label>
+                    <textarea class="form-control" id="q-areas" name="areas" rows="2" maxlength="1000" placeholder="e.g. Kitchen and main bathroom, north-facing wall"></textarea>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-dimensions">Known dimensions</label>
+                    <textarea class="form-control" id="q-dimensions" name="dimensions" rows="2" maxlength="2000" placeholder="e.g. Roof about 8 m x 5 m"></textarea>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-finishes">Preferred finishes</label>
+                    <textarea class="form-control" id="q-finishes" name="finishes" rows="2" maxlength="1000" placeholder="e.g. Grey tiles, white fittings"></textarea>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="quote-step">
+                <legend>Preferred site visit <span class="optional">(optional)</span></legend>
+                <p class="form-hint">Choose a date and time slot that suits you. Weekdays: morning or afternoon. Saturdays: morning only. We'll contact you to confirm.</p>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label for="q-visit-date">First choice: date</label>
+                    <input class="form-control" id="q-visit-date" name="visit_date" type="date" data-visit="1">
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-visit-slot">First choice: time</label>
+                    <select class="form-select" id="q-visit-slot" name="visit_slot" data-visit="1">
+                      <option value="" selected>Choose&hellip;</option>
+                      <option value="morning">Morning (08:00&ndash;12:00)</option>
+                      <option value="afternoon">Afternoon (12:00&ndash;17:00)</option>
+                      <option value="saturday">Saturday morning (08:00&ndash;12:00)</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-visit2-date">Second choice: date</label>
+                    <input class="form-control" id="q-visit2-date" name="visit2_date" type="date" data-visit="2">
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="q-visit2-slot">Second choice: time</label>
+                    <select class="form-select" id="q-visit2-slot" name="visit2_slot" data-visit="2">
+                      <option value="" selected>Choose&hellip;</option>
+                      <option value="morning">Morning (08:00&ndash;12:00)</option>
+                      <option value="afternoon">Afternoon (12:00&ndash;17:00)</option>
+                      <option value="saturday">Saturday morning (08:00&ndash;12:00)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field-error" id="visit-error" role="alert" hidden></div>
+              </fieldset>
+
+              <fieldset class="quote-step">
+                <legend>Plans and photos <span class="optional">(optional)</span></legend>
+                <p class="form-hint" id="q-files-hint">Up to <strong>10 files</strong>, <strong>15 MB each</strong>, <strong>40 MB in total</strong>. PDF, JPG or PNG only. Photos are resized automatically before sending.</p>
+                <label class="file-drop" for="q-files">
+                  <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                  <span>Add building plans or site photos</span>
+                </label>
+                <input class="visually-hidden" id="q-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="q-files-hint">
+                <ul class="file-list" id="file-list" aria-live="polite"></ul>
+                <div class="field-error" id="file-error" role="alert" hidden></div>
+
+                <label for="q-link" class="mt-3">Files too large? Paste a link instead</label>
+                <input class="form-control" id="q-link" name="files_link" type="url" maxlength="500" inputmode="url" placeholder="https://drive.google.com/..." aria-describedby="q-link-hint">
+                <div class="invalid-feedback">Please paste a full link starting with https://</div>
+                <p class="form-hint mt-1" id="q-link-hint">Google Drive, Dropbox, OneDrive or WeTransfer. Please make sure the link is shared so Pro-Lec can open it.</p>
+              </fieldset>
+
+              <div class="hp-field" aria-hidden="true">
+                <label for="q-gotcha">Leave this field empty</label>
+                <input id="q-gotcha" name="_gotcha" tabindex="-1" autocomplete="off">
+              </div>
+
+              <p class="small text-muted-pl mb-2">We use your details and files only to respond to your request. Files are emailed to Pro-Lec and not stored on this website. See our <a href="privacy.html">privacy notice</a>.</p>
+              <button class="btn btn-pl w-100" type="submit"><i class="bi bi-send-fill me-2"></i>Send Quote Request</button>
+              <div class="progress mt-3" id="upload-progress" role="progressbar" aria-label="Sending your request" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+                <div class="progress-bar" style="width: 0%"></div>
+              </div>
+              <div id="quote-status" role="status" hidden></div>
+            </form>
+
+            <div id="quote-done" class="quote-done" tabindex="-1" hidden>
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+              <h2 class="h4">Thank you, we've received your request</h2>
+              <p class="mb-1">Your reference: <strong id="quote-ref"></strong></p>
+              <p class="mb-1" id="quote-visit" hidden></p>
+              <p class="mt-2">We've emailed you a receipt. Our team will review your project and contact you during business hours. This is not a quotation; we'll discuss the next steps with you first.</p>
+              <a class="btn btn-pl-outline btn-sm" href="index.html">Back to home</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="form-panel mb-4">
+            <h2 class="h5">What happens next</h2>
+            <ol class="next-steps">
+              <li>You get a reference number and an email receipt.</li>
+              <li>We review your project, plans and photos.</li>
+              <li>We contact you to confirm a site visit or ask any questions.</li>
+              <li>After the visit, we send you a detailed quotation.</li>
+            </ol>
+          </div>
+          <a class="btn btn-whatsapp quick-link" href="https://wa.me/27638048504" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i><span class="me-auto">Prefer WhatsApp? Chat with us</span><i class="bi bi-arrow-right"></i></a>
+          <a class="btn btn-pl quick-link" href="tel:+27638048504"><i class="bi bi-telephone-fill"></i><span class="me-auto">Emergency? Call 063 804 8504</span><i class="bi bi-arrow-right"></i></a>
+          <a class="btn btn-pl-outline quick-link" href="contact.html"><i class="bi bi-chat-dots"></i><span class="me-auto">General enquiry</span><i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer pt-5">
+  <div class="container">
+    <div class="row g-4 pb-4">
+      <div class="col-lg-4">
+        <img class="footer-logo" src="assets/img/logo.png" alt="Pro-Lec Electrical &amp; Construction" width="250" height="56" loading="lazy">
+        <p class="mt-3">Integrated construction, electrical and roofing solutions across the Western Cape.</p>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+          <li><a href="quote.html">Request a Quote</a></li>
+        </ul>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="tel:+27502156726">Office: 050 215 6726</a></li>
+          <li><a href="tel:+27502152587">Projects: 050 215 2587</a></li>
+          <li><a href="tel:+27638048504">Operations: 063 804 8504</a></li>
+          <li><a href="mailto:admin.prolec@gmail.com">admin.prolec@gmail.com</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&amp;query=4+Scott+Road+Lower+Observatory+Cape+Town" target="_blank" rel="noopener">4 Scott Road, Lower Observatory, Cape Town</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h2>Business hours</h2>
+        <ul>
+          <li>Mon &ndash; Fri: 08:00 &ndash; 17:00</li>
+          <li>Sat: 08:00 &ndash; 12:00</li>
+          <li>Sun: Closed</li>
+          <li class="mt-2">24-hour emergencies: <a href="tel:+27638048504">063 804 8504</a></li>
+        </ul>
+        <a class="fs-4 me-2" href="https://www.facebook.com/profile.php?id=61589092294598" target="_blank" rel="noopener" aria-label="Pro-Lec on Facebook"><i class="bi bi-facebook"></i></a>
+        <a class="fs-4" href="https://wa.me/27638048504" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2 py-3">
+      <span>&copy; <span data-year>2026</span> Pro-Lec Electrical &amp; Construction. All rights reserved.</span>
+      <span><a href="privacy.html">Privacy notice</a> &middot; Website by ET Dev</span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/27638048504" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="bi bi-whatsapp"></i></a>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/main.js?v=6"></script>
+</body>
+</html>
