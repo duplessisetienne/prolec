@@ -45,7 +45,19 @@ if (!empty($_POST['_gotcha'])) reply(200, 'Sent.', ['reference' => 'PL-000000-00
 
 // ---- Fields -------------------------------------------------------------------------------
 $name        = oneLine(field('name', 100));
-$suburb      = oneLine(field('suburb', 100));
+$address     = oneLine(field('address', 300));
+// Optional map pin (decimal degrees). Ignored unless it is a valid point in or near South Africa.
+$lat = field('lat', 20); $lng = field('lng', 20);
+$pin = null;
+if (is_numeric($lat) && is_numeric($lng) && (float)$lat >= -35.5 && (float)$lat <= -21.5
+    && (float)$lng >= 15.5 && (float)$lng <= 33.5) {
+    $pin = [round((float)$lat, 6), round((float)$lng, 6)];
+}
+$mapUrl = 'https://www.google.com/maps/search/?api=1&query='
+        . ($pin ? $pin[0] . ',' . $pin[1] : rawurlencode($address));
+// Short place name for subjects: the address up to the second comma (e.g. "12 Main Rd, Somerset West")
+$place = implode(',', array_slice(explode(',', $address), 0, 2));
+if (mb_strlen($place) > 60) $place = mb_substr($place, 0, 57) . '...';
 $phone       = oneLine(field('phone', 40));
 $email       = oneLine(field('email', 150));
 $description = field('description');
@@ -56,7 +68,7 @@ $dimensions  = field('dimensions', 2000);
 $finishes    = field('finishes', 1000);
 $link        = oneLine(field('files_link', 500));
 
-if ($name === '' || $suburb === '' || $phone === '' || $description === ''
+if ($name === '' || $address === '' || $phone === '' || $description === ''
     || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     reply(422, 'Please complete all required fields with a valid email address.');
 }
@@ -171,12 +183,12 @@ function icsFold(string $line): string {   // lines over 75 octets are folded
 }
 if ($visit1) {
     $utc = new DateTimeZone('UTC');
-    $notes = "Customer: $name\nPhone: $phone\nEmail: $email\nSuburb: $suburb\n"
+    $notes = "Customer: $name\nPhone: $phone\nEmail: $email\nAddress: $address\nMap: $mapUrl\n"
            . ($workType !== '' ? "Type of work: $workType\n" : '')
            . "\nRequested by the customer on the website. NOT CONFIRMED: contact the customer to confirm.\nFull brief: see the email for $ref.";
     $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pro-Lec//Website quote form//EN', 'METHOD:PUBLISH', 'CALSCALE:GREGORIAN'];
     foreach (array_filter([1 => $visit1, 2 => $visit2]) as $n => $v) {
-        $summary = "Site visit request $ref" . ($n === 2 ? ' (2nd choice)' : '') . " - $suburb - $name";
+        $summary = "Site visit request $ref" . ($n === 2 ? ' (2nd choice)' : '') . " - $place - $name";
         $lines = array_merge($lines, [
             'BEGIN:VEVENT',
             "UID:$ref-$n@prolecconstruction.co.za",
@@ -184,7 +196,8 @@ if ($visit1) {
             'DTSTART:' . $v['start']->setTimezone($utc)->format('Ymd\THis\Z'),
             'DTEND:' . $v['end']->setTimezone($utc)->format('Ymd\THis\Z'),
             'SUMMARY:' . icsText($summary),
-            'LOCATION:' . icsText($suburb),
+            'LOCATION:' . icsText($address),
+            ...($pin ? ['GEO:' . $pin[0] . ';' . $pin[1]] : []),
             'DESCRIPTION:' . icsText($notes),
             'STATUS:TENTATIVE',
             'TRANSP:TRANSPARENT',
@@ -204,7 +217,7 @@ $opt = fn(string $v) => $v === '' ? '(not given)' : $v;
 $block = fn(string $v) => $v === '' ? "(not given)\n" : $v . "\n";
 
 $summary = $workType !== '' ? $workType : 'Project';
-$subject = "Quote request $ref: $summary in $suburb - $name";
+$subject = "Quote request $ref: $summary in $place - $name";
 $body = "PRO-LEC QUOTE REQUEST\n"
       . "Reference:    $ref\n"
       . "Received:     " . date('Y-m-d H:i') . "\n"
@@ -217,7 +230,8 @@ $body = "PRO-LEC QUOTE REQUEST\n"
       . "Name:         $name\n"
       . "Phone:        $phone\n"
       . "Email:        $email\n"
-      . "Suburb:       $suburb\n\n"
+      . "Address:      $address\n"
+      . "Map:          $mapUrl" . ($pin ? " (pinned on the map by the customer)" : " (address search)") . "\n\n"
       . "PROJECT\n"
       . "Type of work: " . $opt($workType) . "\n"
       . "Start:        " . $opt($start) . "\n\n"

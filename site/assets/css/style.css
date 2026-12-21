@@ -434,3 +434,30 @@ main { overflow-x: clip; }
 .quote-done strong { color: var(--pl-red); font-size: 1.15rem; letter-spacing: .03em; }
 .next-steps { padding-left: 1.2rem; margin: .6rem 0 0; color: var(--pl-muted); }
 .next-steps li { margin-bottom: .4rem; }
+
+/* ---------- Quote form: project address + map ---------- */
+.btn-map {
+  color: var(--pl-text);
+  background: var(--pl-dark);
+  border: 1px solid var(--pl-line);
+  font-weight: 600;
+}
+.btn-map:hover, .btn-map:focus-visible { color: #fff; border-color: var(--pl-red); background: var(--pl-dark); }
+.address-map {
+  height: 280px;
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius);
+  background: var(--pl-dark);
+  z-index: 0;
+}
+.address-status:empty { display: none; }
+.address-results { margin: .25rem 0 .5rem; border: 1px solid var(--pl-line); border-radius: var(--pl-radius); overflow: hidden; }
+.address-results button {
+  display: block; width: 100%; text-align: left;
+  padding: .55rem .75rem; font-size: .9rem;
+  color: var(--pl-text); background: var(--pl-panel);
+  border: 0; border-bottom: 1px solid var(--pl-line);
+}
+.address-results li:last-child button { border-bottom: 0; }
+.address-results button:hover, .address-results button:focus-visible { background: var(--pl-dark); color: #fff; outline: 2px solid var(--pl-red); outline-offset: -2px; }
+.leaflet-container { font-family: var(--bs-body-font-family); }

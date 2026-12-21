@@ -55,7 +55,8 @@ Then open http://localhost:8080. The contact form needs PHP and the SMTP setting
 
 ### Quote request form (`quote.html`)
 
-- Required: name, phone, email, project suburb, description (no word limit). Optional: type of work, start, rooms/areas, dimensions, finishes, a link to files, and a preferred site visit (date + slot: weekday morning/afternoon or Saturday morning; tomorrow to 6 months ahead, no Sundays) with an optional second choice.
+- Required: name, phone, email, project address, description (no word limit). Optional: type of work, start, rooms/areas, dimensions, finishes, a link to files, and a preferred site visit (date + slot: weekday morning/afternoon or Saturday morning; tomorrow to 6 months ahead, no Sundays) with an optional second choice.
+- Address: typed address plus an optional map pin (Leaflet + OpenStreetMap tiles; Nominatim search only on a button press, because its free-use policy allows about 1 request per second and no search-as-you-type; the attribution must stay visible). "Use my location" uses the browser's GPS. The lead email gets the address and a Google Maps link (pin coordinates if pinned); the .ics gets LOCATION and GEO. If Leaflet fails to load, the plain address field still works.
 - Uploads: up to **10 files, 15 MB each, 40 MB in total**, PDF/JPG/PNG. The browser shrinks photos over 1.5 MB to 2000 px JPEG first. The server checks extension, detected type and real content (`%PDF-` header / readable image) and rejects anything else.
 - **Files are never saved on the website**: they are read from PHP's temporary upload area straight into the email (POPIA). Larger files: customers paste a Google Drive/Dropbox/OneDrive/WeTransfer link.
 - Each request gets a reference (`PL-YYMMDD-XXXX`). Pro-Lec gets one email with a fixed layout, the files and a tentative `.ics` calendar entry for the requested visit; the customer gets a receipt with the reference and requested slot (never a quote).

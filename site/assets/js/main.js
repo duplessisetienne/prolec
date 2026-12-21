@@ -245,6 +245,159 @@
     });
   });
 
+  // ---- Project address + map (OpenStreetMap / Nominatim) ----------------------------------
+  // Nominatim's free service allows about one request per second and no search-as-you-type,
+  // so searching only happens when the customer taps "Find on map" (or presses Enter).
+  var addrInput = document.getElementById("q-address");
+  var addrStatus = document.getElementById("address-status");
+  var addrResults = document.getElementById("address-results");
+  var latInput = document.getElementById("q-lat");
+  var lngInput = document.getElementById("q-lng");
+  var clearPin = document.getElementById("clear-pin");
+  var mapEl = document.getElementById("address-map");
+  var NOMINATIM = "https://nominatim.openstreetmap.org/";
+  var lastGeo = 0;
+
+  function geo(path) {
+    var wait = Math.max(0, lastGeo + 1100 - Date.now());
+    lastGeo = Date.now() + wait;
+    return new Promise(function (r) { setTimeout(r, wait); }).then(function () {
+      return fetch(NOMINATIM + path + "&format=jsonv2&accept-language=en", { headers: { Accept: "application/json" } });
+    }).then(function (res) {
+      if (!res.ok) throw new Error("lookup failed");
+      return res.json();
+    });
+  }
+  function placeName(r) {
+    // Drop the country and municipal ward names (e.g. "Cape Town Ward 15") to keep it readable
+    return (r.display_name || "").split(", ").filter(function (part) {
+      return part !== "South Africa" && !/\bWard \d+$/.test(part);
+    }).join(", ");
+  }
+  // Plain street address from a lookup result, e.g. "12 Main Road, Heldervue, Somerset West"
+  function streetAddress(r) {
+    var a = r.address || {};
+    var street = [a.house_number, a.road].filter(Boolean).join(" ");
+    var parts = [street, a.suburb || a.neighbourhood || a.quarter, a.city || a.town || a.village || a.municipality];
+    return parts.filter(function (p, i) { return p && parts.indexOf(p) === i; }).join(", ") || placeName(r);
+  }
+  function addrMsg(msg) { addrStatus.textContent = msg; }
+
+  if (mapEl && window.L) {
+    var map = L.map(mapEl, { scrollWheelZoom: false }).setView([-33.93, 18.6], 9);   // Cape Town area
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    var marker = null;
+    var reverseTimer = null;
+
+    var setPin = function (lat, lng, zoom) {
+      if (!marker) {
+        marker = L.marker([lat, lng], { draggable: true, title: "Project location (drag to move)" }).addTo(map);
+        marker.on("dragend", function () {
+          var p = marker.getLatLng();
+          setPin(p.lat, p.lng);
+          lookupPin(p.lat, p.lng);
+        });
+      } else {
+        marker.setLatLng([lat, lng]);
+      }
+      latInput.value = lat.toFixed(6);
+      lngInput.value = lng.toFixed(6);
+      if (zoom) map.setView([lat, lng], zoom);
+      clearPin.hidden = false;
+    };
+    // Name the pinned spot; fill the address box only if the customer hasn't typed one
+    var lookupPin = function (lat, lng) {
+      clearTimeout(reverseTimer);
+      reverseTimer = setTimeout(function () {
+        geo("reverse?lat=" + lat + "&lon=" + lng + "&zoom=18&addressdetails=1").then(function (r) {
+          var name = streetAddress(r);
+          if (!name) { addrMsg("Pin placed."); return; }
+          if (!addrInput.value.trim()) addrInput.value = name;
+          addrMsg("Pin placed near: " + name);
+        }).catch(function () { addrMsg("Pin placed."); });
+      }, 700);
+    };
+
+    map.on("click", function (e) {
+      // Zoomed out, a tap is only roughly placed: zoom in so the customer can fine-tune the pin
+      setPin(e.latlng.lat, e.latlng.lng, map.getZoom() < 15 ? 16 : 0);
+      lookupPin(e.latlng.lat, e.latlng.lng);
+    });
+
+    var showResults = function (list) {
+      addrResults.innerHTML = "";
+      list.forEach(function (r) {
+        var li = document.createElement("li");
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = placeName(r);
+        b.addEventListener("click", function () {
+          setPin(parseFloat(r.lat), parseFloat(r.lon), 17);
+          addrResults.hidden = true;
+          addrMsg("Pin placed at: " + placeName(r) + ". Drag the pin if it's not quite right.");
+        });
+        li.appendChild(b);
+        addrResults.appendChild(li);
+      });
+      addrResults.hidden = false;
+      addrResults.querySelector("button").focus();
+    };
+
+    var searchAddress = function () {
+      var q = addrInput.value.trim();
+      if (q.length < 3) { addrMsg("Type the street and suburb first."); addrInput.focus(); return; }
+      addrResults.hidden = true;
+      addrMsg("Searching\u2026");
+      geo("search?q=" + encodeURIComponent(q) + "&countrycodes=za&limit=5&viewbox=17.5,-31.5,24.5,-35&bounded=0")
+        .then(function (list) {
+          if (!list.length) {
+            addrMsg("We couldn't find that address on the map. Check the spelling, try just the street and suburb, or tap the map to place the pin. Your typed address will still be sent.");
+          } else if (list.length === 1) {
+            setPin(parseFloat(list[0].lat), parseFloat(list[0].lon), 17);
+            addrMsg("Pin placed at: " + placeName(list[0]) + ". Drag the pin if it's not quite right.");
+          } else {
+            addrMsg("Choose the matching address:");
+            showResults(list);
+          }
+        })
+        .catch(function () {
+          addrMsg("The map search isn't available right now. Your typed address will still be sent, or tap the map to place the pin.");
+        });
+    };
+
+    document.getElementById("address-search").addEventListener("click", searchAddress);
+    addrInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); searchAddress(); }
+    });
+
+    var locBtn = document.getElementById("use-location");
+    if (!navigator.geolocation) locBtn.hidden = true;
+    locBtn.addEventListener("click", function () {
+      addrMsg("Finding your location\u2026");
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        setPin(pos.coords.latitude, pos.coords.longitude, 17);
+        lookupPin(pos.coords.latitude, pos.coords.longitude);
+      }, function () {
+        addrMsg("We couldn't get your location. Check that location access is allowed, or tap the map instead.");
+      }, { enableHighAccuracy: true, timeout: 15000 });
+    });
+
+    clearPin.addEventListener("click", function () {
+      if (marker) { map.removeLayer(marker); marker = null; }
+      latInput.value = lngInput.value = "";
+      clearPin.hidden = true;
+      addrMsg("Pin removed. Your typed address will be sent.");
+    });
+  } else if (mapEl) {
+    // Map library didn't load (offline / blocked): the typed address is enough
+    mapEl.hidden = true;
+    document.getElementById("address-search").hidden = true;
+    document.getElementById("use-location").hidden = true;
+  }
+
   qForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var fieldsOk = qForm.checkValidity();
