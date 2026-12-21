@@ -107,19 +107,20 @@ function smtpSend(array $cfg, array $to, string $replyTo, string $replyName, str
         'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . substr(strrchr($from, '@'), 1) . '>',
         'MIME-Version: 1.0',
     ];
-    // Dot-stuffing: a line starting with "." must be doubled.
-    $text = preg_replace('/^\./m', '..', crlf($body));
+    // Body is base64-encoded: safe for any line length or character (SMTP caps lines at 998 bytes),
+    // and base64 never produces a line starting with "." so no dot-stuffing is needed.
+    $text = chunk_split(base64_encode(crlf($body)), 76, "\r\n");
 
     if (!$attachments) {
         $headers[] = 'Content-Type: text/plain; charset=UTF-8';
-        $headers[] = 'Content-Transfer-Encoding: 8bit';
-        fwrite($s, implode("\r\n", $headers) . "\r\n\r\n" . $text . "\r\n.\r\n");
+        $headers[] = 'Content-Transfer-Encoding: base64';
+        fwrite($s, implode("\r\n", $headers) . "\r\n\r\n" . $text . ".\r\n");
     } else {
         $b = 'b_' . bin2hex(random_bytes(12));
         $headers[] = "Content-Type: multipart/mixed; boundary=\"$b\"";
         fwrite($s, implode("\r\n", $headers) . "\r\n\r\nThis is a multi-part message in MIME format.\r\n"
-            . "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n"
-            . $text . "\r\n");
+            . "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+            . $text);
         foreach ($attachments as $a) {
             fwrite($s, "--$b\r\nContent-Type: {$a['type']}; name=\"{$a['name']}\"\r\n"
                 . "Content-Transfer-Encoding: base64\r\n"

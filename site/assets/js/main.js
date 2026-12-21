@@ -251,7 +251,7 @@
     var visitOk = validateVisits();
     if (!fieldsOk || !visitOk) {
       qForm.classList.add("was-validated");
-      var first = qForm.querySelector(":invalid") || (!visitOk && visitError);
+      var first = qForm.querySelector("input:invalid, select:invalid, textarea:invalid") || (!visitOk && visitError);
       if (first) {
         first.scrollIntoView({ behavior: "smooth", block: "center" });
         if (first.focus) first.focus({ preventScroll: true });

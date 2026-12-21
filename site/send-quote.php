@@ -33,7 +33,8 @@ function iniBytes(string $v): int {
     return $u === 'g' ? $n << 30 : ($u === 'm' ? $n << 20 : ($u === 'k' ? $n << 10 : $n));
 }
 $len = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
-if ($len > iniBytes((string)ini_get('post_max_size')) || ($len > 0 && !$_POST && !$_FILES)) {
+$postMax = iniBytes((string)ini_get('post_max_size'));   // 0 means no limit
+if (($postMax > 0 && $len > $postMax) || ($len > 0 && !$_POST && !$_FILES)) {
     reply(413, 'Your files are too large to send together. Please send up to 40 MB in total, or paste a link instead.');
 }
 
