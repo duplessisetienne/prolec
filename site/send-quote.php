@@ -252,7 +252,7 @@ $receipt = "Hi" . ($first !== '' ? " $first" : '') . ",\n\n"
           . "This is a request. We'll contact you to confirm the visit.\n\n"
         : '')
     . "Our team will review your project and contact you during business hours "
-    . "(Mon-Fri 08:00-17:00, Sat 08:00-12:00) to discuss the next steps.\n\n"
+    . "(Mon-Sat 07:00-17:30) to discuss the next steps.\n\n"
     . "This is an automatic receipt, not a quotation.\n\n"
     . "Need us urgently? Call 063 804 8504 (24-hour emergency standby) or WhatsApp us on the same number.\n\n"
     . "Pro-Lec Electrical & Construction\n"
