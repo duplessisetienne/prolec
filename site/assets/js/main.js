@@ -1,4 +1,4 @@
-// Pro-Lec site scripts: footer year, project filters, enquiry form, quote form.
+// Pro-Lec site scripts: footer year, project filters, analytics consent, enquiry form, quote form.
 (function () {
   "use strict";
 
@@ -34,6 +34,105 @@
     };
   }
 
+  // ---- Analytics + cookie consent (Q-002 add-on) ---------------------------------------------
+  // Google Analytics 4 only loads after the visitor clicks Accept. While GA_ID is the placeholder,
+  // or on the GitHub Pages preview / localhost, there is no banner and nothing is loaded.
+  var GA_ID = "G-XXXXXXXXXX";               // Pro-Lec's GA4 measurement ID (Admin > Data streams)
+  var CONSENT_KEY = "prolec-cookie-consent";
+  var CONSENT_DAYS = 365;                   // ask again after a year
+  var analyticsOn = GA_ID !== "G-XXXXXXXXXX" && /^G-[A-Z0-9]+$/.test(GA_ID) &&
+    /(^|\.)prolecconstruction\.co\.za$/.test(window.location.hostname);
+  var gaLoaded = false;
+
+  function getConsent() {
+    try {
+      var c = JSON.parse(window.localStorage.getItem(CONSENT_KEY));
+      if (c && (c.v === "granted" || c.v === "denied") && Date.now() - c.t < CONSENT_DAYS * 864e5) return c.v;
+    } catch (err) { /* storage blocked or bad value */ }
+    return null;
+  }
+  function saveConsent(v) {
+    try { window.localStorage.setItem(CONSENT_KEY, JSON.stringify({ v: v, t: Date.now() })); } catch (err) { /* ignore */ }
+  }
+  function loadAnalytics() {
+    if (gaLoaded) return;
+    gaLoaded = true;
+    window["ga-disable-" + GA_ID] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", GA_ID);
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
+    document.head.appendChild(s);
+  }
+  function stopAnalytics() {
+    gaLoaded = false;
+    window["ga-disable-" + GA_ID] = true;
+    // Remove Google Analytics cookies (_ga, _ga_XXXX) set on this domain
+    document.cookie.split(";").forEach(function (c) {
+      var name = c.split("=")[0].trim();
+      if (!/^_ga/.test(name)) return;
+      ["", window.location.hostname, "." + window.location.hostname.replace(/^www\./, "")].forEach(function (d) {
+        document.cookie = name + "=; Max-Age=0; path=/" + (d ? "; domain=" + d : "");
+      });
+    });
+  }
+  // Count an action (no personal details are ever sent)
+  function track(name, params) {
+    if (gaLoaded && window.gtag) window.gtag("event", name, params || {});
+  }
+
+  var banner = null;
+  function showBanner() {
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.className = "cookie-banner";
+      banner.setAttribute("role", "region");
+      banner.setAttribute("aria-label", "Cookie choice");
+      banner.innerHTML =
+        '<p class="mb-0">We use Google Analytics cookies to count visits and enquiries, so we can see how people find us. ' +
+        'They only run if you accept. <a href="privacy.html#cookies">Read more</a>.</p>' +
+        '<div class="cookie-actions">' +
+        '<button type="button" class="btn btn-cookie" data-consent="denied">Reject</button>' +
+        '<button type="button" class="btn btn-cookie" data-consent="granted">Accept</button></div>';
+      banner.addEventListener("click", function (e) {
+        var v = e.target.getAttribute("data-consent");
+        if (!v) return;
+        saveConsent(v);
+        if (v === "granted") loadAnalytics(); else stopAnalytics();
+        banner.hidden = true;
+      });
+      document.body.appendChild(banner);
+    }
+    banner.hidden = false;
+    banner.querySelector("button").focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll("[data-cookie-settings]").forEach(function (link) {
+    if (!analyticsOn) return;                 // falls back to the privacy notice
+    link.addEventListener("click", function (e) {
+      e.preventDefault();
+      showBanner();
+    });
+  });
+
+  if (analyticsOn) {
+    var choice = getConsent();
+    if (choice === "granted") loadAnalytics();
+    else if (choice === null) showBanner();
+
+    // Taps on phone numbers and WhatsApp buttons, counted separately
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a) return;
+      var href = a.getAttribute("href");
+      if (/^tel:/i.test(href)) track("phone_tap", { phone_number: href.replace(/^tel:/i, ""), page: window.location.pathname });
+      else if (/wa\.me\//i.test(href)) track("whatsapp_tap", { page: window.location.pathname });
+    });
+  }
+
   // ---- Enquiry form (contact.html) ----------------------------------------------------------
   var form = document.getElementById("enquiry-form");
   if (form) {
@@ -61,9 +160,11 @@
       })
         .then(function (res) {
           if (!res.ok) throw new Error("Request failed");
+          var enquiryType = (form.querySelector("[name=enquiry_type]") || {}).value || "";
           form.reset();
           form.classList.remove("was-validated");
           showStatus("success", "Thank you, your message has been sent. The Pro-Lec team will be in touch soon.");
+          track("contact_form_submit", { enquiry_type: enquiryType });
         })
         .catch(function () {
           showStatus("danger", "Sorry, your message could not be sent. Please call or WhatsApp us instead.");
@@ -525,6 +626,11 @@
           v.textContent = "Requested site visit: " + res.visit + " (we'll contact you to confirm).";
           v.hidden = false;
         }
+        track("quote_request_submit", {
+          work_type: (qForm.querySelector("[name=work_type]") || {}).value || "",
+          files_attached: picked.length,
+          site_visit_requested: res.visit ? "yes" : "no"
+        });
         qForm.hidden = true;
         var done = document.getElementById("quote-done");
         done.hidden = false;

@@ -64,6 +64,14 @@ Then open http://localhost:8080. The contact form needs PHP and the SMTP setting
 - Limits are set in three places that must agree: `send-quote.php` constants, `assets/js/main.js` constants, `.user.ini` (PHP: `upload_max_filesize` 16M, `post_max_size` 48M). After the first deploy, confirm HostAfrica applied `.user.ini` by sending a ~20 MB test; if it fails with "too large", set the same values in DirectAdmin > PHP settings.
 - Spam: honeypot field, 1 request per minute and 5 per hour per connection.
 
+### Analytics and cookie banner (Q-002 optional add-on)
+
+- Google Analytics 4 is wired into `assets/js/main.js` but **off until a real measurement ID is set**: `var GA_ID = "G-XXXXXXXXXX";`. While it is the placeholder (and always on the GitHub Pages preview and localhost) there is no banner and nothing loads.
+- To switch on: Pro-Lec creates the GA4 property with their own Google account (analytics.google.com) and adds ET Dev as Editor. Copy the measurement ID (Admin > Data streams > Web, `G-...`) into `GA_ID`, bump `?v=` on all pages, deploy.
+- Visitors see an Accept / Reject banner. GA only loads after Accept; Reject (or no choice) loads nothing and deletes any `_ga` cookies. The choice is kept in the browser (localStorage) for 12 months. "Cookie settings" in every footer reopens the banner. Privacy notice: section `#cookies`.
+- Events (no personal details are sent): `quote_request_submit` (work_type, files_attached, site_visit_requested), `contact_form_submit` (enquiry_type), `phone_tap` (phone_number = Pro-Lec's number tapped, page), `whatsapp_tap` (page).
+- After the first events arrive, mark `quote_request_submit` and `contact_form_submit` as key events in GA4 (Admin > Events). Reading or explaining reports is not part of the work.
+
 ### Google
 
 - Search Console: Domain property `prolecconstruction.co.za`, verified by a `google-site-verification` TXT record (don't delete it). Sitemap submitted.

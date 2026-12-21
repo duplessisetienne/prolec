@@ -462,3 +462,35 @@ main { overflow-x: clip; }
 .address-results [role="option"] small { display: block; color: var(--pl-muted); }
 .address-results [role="option"]:hover,
 .address-results [role="option"][aria-selected="true"] { background: var(--pl-dark); color: #fff; outline: 2px solid var(--pl-red); outline-offset: -2px; }
+
+/* ---------- Cookie consent banner (analytics add-on) ---------- */
+.cookie-banner {
+  position: fixed;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1080;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: 1rem 1.1rem;
+  background: var(--pl-panel);
+  border: 1px solid var(--pl-line);
+  border-radius: var(--pl-radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+  font-size: .9rem;
+  color: var(--pl-text);
+}
+.cookie-banner[hidden] { display: none; }
+.cookie-actions { display: flex; gap: .5rem; justify-content: flex-end; }
+.btn-cookie {
+  min-width: 6.5rem;
+  font-weight: 700;
+  color: #fff;
+  background: transparent;
+  border: 2px solid var(--pl-text);
+}
+.btn-cookie[data-consent="granted"] { background: var(--pl-red); border-color: var(--pl-red); }
+.btn-cookie:hover, .btn-cookie:focus-visible { color: #fff; border-color: #fff; }
+.btn-cookie[data-consent="granted"]:hover { background: var(--pl-red-dark); border-color: var(--pl-red-dark); }
