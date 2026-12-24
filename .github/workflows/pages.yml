@@ -5,6 +5,7 @@
 # Live deploy secrets (Settings > Secrets and variables > Actions):
 #   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, and optionally FTP_DIR (default public_html/)
 #   SMTP_HOST, SMTP_USER, SMTP_PASS, ENQUIRY_TO, optionally SMTP_PORT (default 465) for the enquiry form
+#   optionally MAPS_KEY and MAPS_MAP_ID for the quote form's Google Maps address search
 name: Deploy site
 
 on:
@@ -81,6 +82,21 @@ jobs:
                   "to" => getenv("ENQUIRY_TO")];
             file_put_contents("site/enquiry-config.php", "<?php\nreturn " . var_export($c, true) . ";\n");'
           for f in site/*.php; do php -l "$f"; done
+      - name: Add the Google Maps key (address search on the quote form)
+        if: env.FTP_SERVER != ''
+        env:
+          MAPS_KEY: ${{ secrets.MAPS_KEY }}
+          MAPS_MAP_ID: ${{ secrets.MAPS_MAP_ID }}
+        run: |
+          # Without MAPS_KEY the quote form still works, with a plain address field and no map.
+          if [ -z "$MAPS_KEY" ]; then echo "::warning::MAPS_KEY secret not set; quote form has no map"; exit 0; fi
+          [[ "$MAPS_KEY" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "::error::MAPS_KEY has unexpected characters"; exit 1; }
+          sed -i "s/var MAPS_KEY = \"YOUR_GOOGLE_MAPS_KEY\";/var MAPS_KEY = \"$MAPS_KEY\";/" site/assets/js/main.js
+          if [ -n "$MAPS_MAP_ID" ]; then
+            [[ "$MAPS_MAP_ID" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "::error::MAPS_MAP_ID has unexpected characters"; exit 1; }
+            sed -i "s/var MAP_ID = \"DEMO_MAP_ID\";/var MAP_ID = \"$MAPS_MAP_ID\";/" site/assets/js/main.js
+          fi
+          grep -q "YOUR_GOOGLE_MAPS_KEY" site/assets/js/main.js && { echo "::error::Maps key was not written"; exit 1; } || true
       - name: Upload site to HostAfrica
         if: env.FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
