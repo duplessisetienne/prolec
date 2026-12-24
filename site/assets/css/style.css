@@ -451,13 +451,14 @@ main { overflow-x: clip; }
   z-index: 0;
 }
 .address-status:empty { display: none; }
+/* Address suggestions (Google Places), shown as a list under the address box */
 .address-results { margin: .25rem 0 .5rem; border: 1px solid var(--pl-line); border-radius: var(--pl-radius); overflow: hidden; }
-.address-results button {
-  display: block; width: 100%; text-align: left;
-  padding: .55rem .75rem; font-size: .9rem;
+.address-results [role="option"] {
+  padding: .55rem .75rem; font-size: .9rem; line-height: 1.35;
   color: var(--pl-text); background: var(--pl-panel);
-  border: 0; border-bottom: 1px solid var(--pl-line);
+  border-bottom: 1px solid var(--pl-line); cursor: pointer;
 }
-.address-results li:last-child button { border-bottom: 0; }
-.address-results button:hover, .address-results button:focus-visible { background: var(--pl-dark); color: #fff; outline: 2px solid var(--pl-red); outline-offset: -2px; }
-.leaflet-container { font-family: var(--bs-body-font-family); }
+.address-results [role="option"]:last-child { border-bottom: 0; }
+.address-results [role="option"] small { display: block; color: var(--pl-muted); }
+.address-results [role="option"]:hover,
+.address-results [role="option"][aria-selected="true"] { background: var(--pl-dark); color: #fff; outline: 2px solid var(--pl-red); outline-offset: -2px; }
